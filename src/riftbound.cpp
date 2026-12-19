@@ -48,7 +48,6 @@ void riftbound_build(lv_obj_t *screen) {
         bool top = i == 1;
         panel_build(p.panel, screen, {SCREEN_W, HALF_H, 170, i, {1}, 1, on_step});
         lv_obj_align(p.panel.root, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
-        set_flipped(p.panel.root, top);
 
         // Segments inside the panel along its bottom edge, so they turn with it: the first
         // point is on the player's left.
@@ -58,6 +57,7 @@ void riftbound_build(lv_obj_t *screen) {
             lv_obj_set_style_radius(p.segments[k], SEGMENT_H / 2, 0);
             lv_obj_align(p.segments[k], LV_ALIGN_BOTTOM_LEFT, SEGMENT_GAP + k * (w + SEGMENT_GAP), -2);
         }
+        set_flipped(p.panel.root, top);  // after the segments, so they turn too
     }
     lv_obj_t *divider = make_rect(screen, SCREEN_W, 2, COLOR_DIVIDER);
     lv_obj_center(divider);

@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include "flip.h"
 #include "fonts.h"
 
 // Shared look and helpers for the screens.
@@ -84,29 +85,17 @@ static inline lv_obj_t *make_button(lv_obj_t *parent, const char *text, int32_t 
     return btn;
 }
 
-// A − or + button: one step per tap, and repeating while held.
+// A − or + button: one step as soon as it's touched, then repeating while held.
 static inline lv_obj_t *make_step_button(lv_obj_t *parent, const char *text, int32_t w, int32_t h,
                                          lv_event_cb_t cb, void *user_data, const lv_font_t *font) {
     lv_obj_t *btn = make_button(parent, text, w, h, nullptr, nullptr, font);
-    lv_obj_add_event_cb(btn, cb, LV_EVENT_SHORT_CLICKED, user_data);
-    lv_obj_add_event_cb(btn, cb, LV_EVENT_LONG_PRESSED, user_data);
+    lv_obj_add_event_cb(btn, cb, LV_EVENT_PRESSED, user_data);
     lv_obj_add_event_cb(btn, cb, LV_EVENT_LONG_PRESSED_REPEAT, user_data);
     return btn;
 }
 
 static inline lv_obj_t *button_label(lv_obj_t *btn) {
     return lv_obj_get_child(btn, 0);
-}
-
-// Turns an object (and everything in it) upside down, for a player across the table.
-// Setting a style redraws the whole object, which is slow for a turned one, so this only
-// touches the style when the orientation changes.
-static inline void set_flipped(lv_obj_t *o, bool flipped) {
-    int32_t rotation = flipped ? 1800 : 0;
-    if (lv_obj_get_style_transform_rotation(o, 0) == rotation) return;
-    lv_obj_set_style_transform_pivot_x(o, LV_PCT(50), 0);
-    lv_obj_set_style_transform_pivot_y(o, LV_PCT(50), 0);
-    lv_obj_set_style_transform_rotation(o, rotation, 0);
 }
 
 // Style setters that skip the redraw when nothing changes; screens re-render on every tap.
@@ -116,12 +105,21 @@ static inline void set_bg(lv_obj_t *o, lv_color_t c) {
 static inline void set_text_color(lv_obj_t *o, lv_color_t c) {
     if (!lv_color_eq(lv_obj_get_style_text_color(o, 0), c)) lv_obj_set_style_text_color(o, c, 0);
 }
+// Fonts and text in an upside-down area (see flip.h) are turned to match.
 static inline void set_font(lv_obj_t *o, const lv_font_t *f) {
+    f = oriented_font(f, is_flipped(o));
     if (lv_obj_get_style_text_font(o, 0) != f) lv_obj_set_style_text_font(o, f, 0);
 }
 
 // lv_label_set_text redraws even when the text is the same.
 static inline void set_text(lv_obj_t *label, const char *text) {
+    char buf[64];
+    if (is_flipped(label)) {
+        strncpy(buf, text, sizeof buf - 1);
+        buf[sizeof buf - 1] = 0;
+        reverse_utf8(buf);
+        text = buf;
+    }
     if (strcmp(lv_label_get_text(label), text) != 0) lv_label_set_text(label, text);
 }
 static inline void set_text_fmt(lv_obj_t *label, const char *fmt, ...) __attribute__((format(printf, 2, 3)));

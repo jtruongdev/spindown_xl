@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <esp_heap_caps.h>
+#include <string.h>
 #include <src/indev/lv_indev_private.h>
 #include <src/core/lv_obj_class_private.h>
 #include "board_pins.h"
@@ -40,9 +41,17 @@ static void expander_init() {
 static uint32_t fake_until = 0;
 static int16_t fake_x, fake_y;
 
+static uint32_t flush_us = 0;
+
+// The panel's framebuffer holds RGB565 with its bytes swapped. Swapping LVGL's buffer first
+// (in internal RAM) lets LovyanGFX copy rows straight in with memcpy instead of converting
+// pixel by pixel; it then writes them back from the CPU cache for the LCD's DMA.
 static void flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px) {
-    lcd.pushImage(area->x1, area->y1, lv_area_get_width(area), lv_area_get_height(area),
-                  (lgfx::rgb565_t *)px);
+    uint32_t t0 = micros();
+    int32_t w = lv_area_get_width(area), h = lv_area_get_height(area);
+    lv_draw_sw_rgb565_swap(px, w * h);
+    lcd.pushImage(area->x1, area->y1, w, h, (lgfx::swap565_t *)px);
+    flush_us += micros() - t0;
     lv_display_flush_ready(disp);
 }
 
@@ -166,9 +175,10 @@ void board_poll_serial() {
             send_screenshot();
         } else if (strcmp(buf, "perf") == 0) {
             // LVGL time per loop since the last "perf": the longest and the average.
-            Serial.printf("OK perf max %u us, avg %u us over %u loops\n", (unsigned)perf_max_us,
-                          (unsigned)(perf_count ? perf_total_us / perf_count : 0), (unsigned)perf_count);
-            perf_max_us = perf_total_us = perf_count = 0;
+            Serial.printf("OK perf max %u us, avg %u us over %u loops, flush total %u us\n", (unsigned)perf_max_us,
+                          (unsigned)(perf_count ? perf_total_us / perf_count : 0), (unsigned)perf_count,
+                          (unsigned)flush_us);
+            perf_max_us = perf_total_us = perf_count = flush_us = 0;
         } else if (strcmp(buf, "mem") == 0) {
             Serial.printf("OK heap %u psram %u\n", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
         }

@@ -74,8 +74,8 @@ void mtg2_build(lv_obj_t *screen) {
         bool top = i == 1;
         panel_build(p.panel, screen, {SCREEN_W, HALF_H, 170, i, {1}, 1, on_step});
         lv_obj_align(p.panel.root, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
-        set_flipped(p.panel.root, top);
         p.poison_badge = make_poison_badge(p.panel.info, 36);
+        set_flipped(p.panel.root, top);  // after the badge, so it turns too
         p.accent = make_rect(screen, SCREEN_W, ACCENT_W, COLORS[i]);
         lv_obj_align(p.accent, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
     }

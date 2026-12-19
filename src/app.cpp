@@ -254,4 +254,5 @@ void app_init() {
     lv_obj_center(center_icon);
 
     show_page(PAGE_HOME);
+    fonts_warm_up();
 }
