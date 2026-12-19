@@ -3,7 +3,7 @@
 #include <LovyanGFX.hpp>
 #include <lgfx/v1/platforms/esp32s3/Panel_RGB.hpp>
 #include <lgfx/v1/platforms/esp32s3/Bus_RGB.hpp>
-#include "board.h"
+#include "board_pins.h"
 
 // LovyanGFX driver for the 7" ST7262 RGB panel + GT911 touch.
 class LGFX : public lgfx::LGFX_Device {
