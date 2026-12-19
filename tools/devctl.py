@@ -5,6 +5,7 @@
     python tools/devctl.py COM6 hold 200 120 1500 shot held.png
 
 Commands run in order: tap X Y | hold X Y MS | wait MS | shot FILE.png | mem | perf | who X Y | reset
+                        | bat | batfake MV C | boot | off
 Needs pyserial (PlatformIO's Python has it). Close any serial monitor first.
 """
 import struct
@@ -112,7 +113,11 @@ def main():
             s.write(f"who {args[i + 1]} {args[i + 2]}\n".encode())
             print(expect_ok(s))
             i += 3
-        elif cmd in ("mem", "perf"):
+        elif cmd == "batfake":  # pretend the battery reads MV millivolts; charging if C is 1
+            s.write(f"batfake {args[i + 1]} {args[i + 2]}\n".encode())
+            print(expect_ok(s))
+            i += 3
+        elif cmd in ("mem", "perf", "bat", "boot", "off"):
             s.write(f"{cmd}\n".encode())
             print(expect_ok(s))
             i += 1

@@ -5,6 +5,7 @@
 #include "history.h"
 #include "mtg.h"
 #include "ui_common.h"
+#include "board/power.h"
 
 enum Mode { MODE_MTG2, MODE_MTG4, MODE_RIFTBOUND, MODE_DIGIMON, MODE_YGO, MODE_COUNT };
 enum Page { PAGE_HOME, PAGE_MTG, PAGE_GAME };
@@ -24,6 +25,7 @@ static lv_obj_t *game_screens[MODE_COUNT];
 static lv_obj_t *menu;
 static lv_obj_t *menu_title;
 static lv_obj_t *menu_buttons;  // rebuilt for the game each time the menu opens
+static lv_obj_t *menu_battery;
 static lv_obj_t *center;
 static lv_obj_t *center_icon;
 
@@ -135,6 +137,27 @@ static void add_menu_button(const char *text, lv_event_cb_t cb) {
     make_button(menu_buttons, text, 236, 100, cb, nullptr, &lv_font_montserrat_28);
 }
 
+// Battery level next to the menu's close button, once the battery is wired to the ADC
+// (see board/power.h); hidden until then.
+static void update_battery() {
+    BatteryStatus b = battery_status();
+    show(menu_battery, b.known);
+    if (!b.known) return;
+    const char *icon = b.percent >= 90   ? LV_SYMBOL_BATTERY_FULL
+                       : b.percent >= 60 ? LV_SYMBOL_BATTERY_3
+                       : b.percent >= 35 ? LV_SYMBOL_BATTERY_2
+                       : b.percent >= 10 ? LV_SYMBOL_BATTERY_1
+                                         : LV_SYMBOL_BATTERY_EMPTY;
+    char text[32];
+    snprintf(text, sizeof text, "%s%s  %d%%", b.charging ? LV_SYMBOL_CHARGE "  " : "", icon, b.percent);
+    set_text(menu_battery, text);
+    set_text_color(menu_battery, b.percent <= 15 && !b.charging ? lv_color_hex(0xFF5A5A) : COLOR_DIM);
+}
+
+static void battery_timer(lv_timer_t *) {
+    if (menu_open) update_battery();
+}
+
 static void open_menu() {
     lv_obj_clean(menu_buttons);
     if (is_mtg(mode)) {
@@ -146,6 +169,7 @@ static void open_menu() {
     add_menu_button("New game", on_new_game);
     add_menu_button("Home", on_home);
     lv_label_set_text(menu_title, MODE_NAMES[mode]);
+    update_battery();
     menu_open = true;
     lv_obj_remove_flag(menu, LV_OBJ_FLAG_HIDDEN);
 }
@@ -201,6 +225,9 @@ void app_init() {
     lv_obj_set_style_text_font(menu_title, &lv_font_montserrat_28, 0);
     lv_obj_align(menu_title, LV_ALIGN_TOP_LEFT, 28, 30);
     menu_buttons = make_grid(menu, 120, 20, false);  // rows from the top, so buttons keep their places
+    menu_battery = make_label(menu, &lv_font_montserrat_28, COLOR_DIM);
+    lv_obj_align(menu_battery, LV_ALIGN_TOP_RIGHT, -104, 28);
+    lv_timer_create(battery_timer, 2000, nullptr);
 
     // Home: choose a game. Magic: choose how many players.
     home_page = make_page(scr, "SPINDOWN");

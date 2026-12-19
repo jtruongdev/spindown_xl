@@ -7,6 +7,7 @@
 #include <src/core/lv_obj_class_private.h>
 #include "board_pins.h"
 #include "lcd.h"
+#include "power.h"
 
 static LGFX lcd;
 
@@ -102,6 +103,8 @@ void board_init() {
     lv_indev_set_read_cb(indev, touch_cb);
     lv_indev_set_long_press_time(indev, 450);
     indev->long_press_repeat_time = 90;  // no setter in LVGL 9.2
+
+    power_init();
 }
 
 // ---- Serial test commands ----
@@ -134,6 +137,7 @@ static uint32_t perf_max_us = 0, perf_total_us = 0, perf_count = 0;
 
 void board_loop() {
     board_poll_serial();
+    power_loop();
     uint32_t t0 = micros();
     lv_timer_handler();
     uint32_t dt = micros() - t0;
@@ -181,6 +185,18 @@ void board_poll_serial() {
             perf_max_us = perf_total_us = perf_count = flush_us = 0;
         } else if (strcmp(buf, "mem") == 0) {
             Serial.printf("OK heap %u psram %u\n", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
+        } else if (strcmp(buf, "bat") == 0) {
+            BatteryStatus b = battery_status();
+            Serial.printf("OK bat known %d mv %d pct %d charging %d pin %u mV\n", b.known, b.millivolts, b.percent,
+                          b.charging, (unsigned)analogReadMilliVolts(6));
+        } else if (sscanf(buf, "batfake %d %d", &x, &y) >= 1) {
+            battery_fake(x, y == 1);
+            Serial.printf("OK batfake %d\n", x);
+        } else if (strcmp(buf, "boot") == 0) {
+            Serial.printf("OK boot %s\n", power_boot_pressed() ? "pressed" : "released");
+        } else if (strcmp(buf, "off") == 0) {
+            Serial.println("OK off");
+            power_off();
         }
     }
 }

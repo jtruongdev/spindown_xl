@@ -22,6 +22,13 @@ In a game, tap the round button in the middle of the screen to open that game's 
 
 The menu and the history each fill the screen. Tap **×** in the top-right corner to close them.
 
+### Power and battery
+
+- **BOOT** turns the board off: the screen goes dark and the ESP32 sleeps. Press **BOOT** again to turn it back on. It starts on the home page, with every game reset.
+- **RESET** restarts the board. It also turns it on when it's off.
+- The board has no power switch, so "off" still uses a little battery: the red power light and the battery's 5 V converter stay on. To store the board for a long time, unplug the battery.
+- The game menu shows the battery level next to **×**, with a lightning bolt while it charges. It turns red at 15% or less. It needs one wire first: see [Battery level](#battery-level).
+
 ### Changing a number
 
 Each player has a **−** button on their left and a **+** button on their right. Tap to change the number by 1, or hold to keep changing it.
@@ -93,6 +100,14 @@ Menu: **New game**, **Home**.
 
 The board has two USB-C ports, **UART** and **USB**. Either one can flash the firmware. Log messages go to the **UART** port, which shows up as a **CH343** serial device (`1A86:55D3`).
 
+A 3.7 V single-cell lithium battery plugs into the **Battery** connector (PH2.0). The board charges it from USB-C. The **CHARGE** light is on while it charges, and **DONE** when it's full.
+
+### Battery level
+
+On board version 1.2, the battery voltage goes through a divider (200K and 100K, so a third of the battery voltage) to test pad **TP1**, but not to the ESP32. To show the battery level in the menu, solder a wire from **TP1** (near the **Battery** connector) to the **AD** pin of the **Sensor AD** header (GPIO6). The firmware finds the wire by itself: until it's there, the menu shows no battery level.
+
+The charger's state isn't wired to the ESP32 either. The firmware guesses it: plugging in USB lifts the battery voltage at once and unplugging drops it. When the board starts already plugged in, it shows charging only once the battery is nearly full. The percentage reads a little high while charging.
+
 ## Building and flashing
 
 You build the firmware on your computer and copy it to the board over USB-C. The first time takes about 10 minutes, most of it downloading tools. After that, a flash takes under a minute.
@@ -129,7 +144,7 @@ To see log messages from the board, open the serial monitor at 921600 baud (the 
 python tools/devctl.py COM6 reset tap 205 200 tap 220 230 shot two-players.png
 ```
 
-Commands run in order: `tap X Y`, `hold X Y MS`, `wait MS`, `shot FILE.png`, `who X Y` (which object a tap there reaches), `perf` (LVGL time per loop), `mem` (free memory) and `reset` (restart the board, back to the home page). It needs `pyserial`, which PlatformIO's Python already has: run it with `~/.platformio/penv/Scripts/python` (Windows) or `~/.platformio/penv/bin/python` (macOS and Linux).
+Commands run in order: `tap X Y`, `hold X Y MS`, `wait MS`, `shot FILE.png`, `who X Y` (which object a tap there reaches), `perf` (LVGL time per loop), `mem` (free memory), `bat` (battery reading), `batfake MV C` (pretend the battery reads MV millivolts, charging if C is 1; `batfake 0 0` stops), `boot` (whether BOOT is held), `off` (turn off, as BOOT does) and `reset` (restart the board, back to the home page). It needs `pyserial`, which PlatformIO's Python already has: run it with `~/.platformio/penv/Scripts/python` (Windows) or `~/.platformio/penv/bin/python` (macOS and Linux).
 
 ## Configuration
 
@@ -143,6 +158,7 @@ Commands run in order: `tap X Y`, `hold X Y MS`, `wait MS`, `shot FILE.png`, `wh
 | Yu-Gi-Oh! starting LP and steps (`YGO_START_LP`, `YGO_SMALL_STEP`, `YGO_BIG_STEP`) | `src/games.h` |
 | Riftbound victory score and point limit (`RIFT_VICTORY`, `RIFT_MAX`) | `src/games.h` |
 | Digimon memory limit (`MEMORY_LIMIT`) | `src/games.h` |
+| Battery pin, divider and charge curve (`BAT_PIN`, `DIVIDER`, `percent_for`) | `src/board/power.cpp` |
 | Display pins and timings | `src/board/lcd.h` |
 
 ## Project layout
@@ -163,7 +179,7 @@ src/
   ui_common.h       shared colours, sizes and widget helpers
   fonts.*           Montserrat Bold at any size
   assets/           the embedded font and the poison drop image
-  board/            display, touch, IO expander, LVGL setup and the serial test commands
+  board/            display, touch, IO expander, LVGL setup, BOOT button and battery, serial test commands
 assets/             the font subset and its licence
 tools/
   devctl.py         tap and screenshot the board over serial
