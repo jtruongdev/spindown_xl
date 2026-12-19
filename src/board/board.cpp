@@ -185,13 +185,6 @@ void board_poll_serial() {
             perf_max_us = perf_total_us = perf_count = flush_us = 0;
         } else if (strcmp(buf, "mem") == 0) {
             Serial.printf("OK heap %u psram %u\n", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
-        } else if (strcmp(buf, "bat") == 0) {
-            BatteryStatus b = battery_status();
-            Serial.printf("OK bat known %d mv %d pct %d charging %d pin %u mV\n", b.known, b.millivolts, b.percent,
-                          b.charging, (unsigned)analogReadMilliVolts(6));
-        } else if (sscanf(buf, "batfake %d %d", &x, &y) >= 1) {
-            battery_fake(x, y == 1);
-            Serial.printf("OK batfake %d\n", x);
         } else if (strcmp(buf, "boot") == 0) {
             Serial.printf("OK boot %s\n", power_boot_pressed() ? "pressed" : "released");
         } else if (strcmp(buf, "off") == 0) {

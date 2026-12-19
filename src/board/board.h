@@ -14,8 +14,6 @@ void board_loop();
 //   who X Y        which object a tap at (X, Y) reaches
 //   perf           LVGL time per loop since the last perf
 //   mem            free internal RAM and PSRAM
-//   bat            battery reading
-//   batfake MV C   pretend the battery reads MV millivolts, charging if C is 1 (MV 0 stops)
 //   boot           whether BOOT is held
 //   off            turn off, as BOOT does
 void board_poll_serial();
