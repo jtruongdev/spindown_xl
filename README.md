@@ -4,7 +4,7 @@ A tabletop game counter for the Waveshare ESP32-S3-Touch-LCD-7. Lay it flat in t
 
 It's the 7-inch, touchscreen version of [Spindown](https://github.com/jtruongdev/spindown), which runs on a small round screen with a knob. Spindown XL has the same games, with on-screen buttons where Spindown uses the knob:
 
-- **Magic: The Gathering** for 1, 2 or 4 players, with life, commander damage, poison, a life history, and counters for mana, tokens and Scute Swarm.
+- **Magic: The Gathering** for 2 or 4 players, with life, commander damage, poison and a life history.
 - **Yu-Gi-Oh!:** Life Points for two players, with an LP history.
 - **Riftbound:** a 1v1 points counter.
 - **Digimon Card Game:** a memory gauge.
@@ -13,14 +13,14 @@ It's the 7-inch, touchscreen version of [Spindown](https://github.com/jtruongdev
 
 ### Home
 
-The screen starts on the home page. Choose **Magic**, **Yu-Gi-Oh!**, **Riftbound** or **Digimon**. For Magic, choose **1 player**, **2 players** or **4 players** next (**Back** returns to the home page).
+The screen starts on the home page. Choose **Magic**, **Yu-Gi-Oh!**, **Riftbound** or **Digimon**. For Magic, choose **2 players** or **4 players** next (**Back** returns to the home page).
 
 In a game, tap the round button in the middle of the screen to open that game's menu. Every menu has:
 
 - **New game:** starts that game over.
 - **Home:** back to the home page. Each game keeps its numbers while you're away, so you can go back to it.
 
-The menu, the counters and the history each fill the screen. Tap **×** in the top-right corner to close them.
+The menu and the history each fill the screen. Tap **×** in the top-right corner to close them.
 
 ### Changing a number
 
@@ -39,7 +39,7 @@ Commander, 40 life each. The screen is split into quarters, one per player: **ye
 - **Poison:** in the menu, tap **Poison**. Each quarter shows its poison count in green, and its buttons change it. Tap **×** in the middle to go back. On the life totals, a player with poison has a green drop and count under their life.
 - A player is out at **0 life**, **10 poison**, or **21 commander damage** from any one player: their number and edge turn dark grey. If the count comes back (for example, you undo a mistake), they return to normal.
 
-Menu: **Mana**, **Tokens**, **Scute**, **Poison**, **New game**, **Home**.
+Menu: **Poison**, **New game**, **Home**.
 
 ### Magic: 2 players
 
@@ -49,28 +49,7 @@ A standard 1v1 game, 20 life each, with no commander damage. Player 1 (**purple*
 - A player is out at **0 life** or **10 poison**.
 - **History:** in the menu, tap **History** to see every life change in order, newest at the top. Player 1's changes are in the left column and player 2's in the right, each in their colour: the change (such as **−3**) next to the middle, and the life it left them on beside it. Taps in a row on one player are one entry, and changes that add up to nothing aren't recorded. Drag the list to scroll. The history keeps the last 100 changes and clears on **New game**.
 
-Menu: **Mana**, **Tokens**, **Scute**, **Poison**, **History**, **New game**, **Home**.
-
-### Magic: 1 player
-
-Your own life in Commander, 40 to start, across the top of the screen.
-
-Under it is a row of tiles, each with its own **−** and **+**:
-
-- Four tiles for commander damage, one per commander: **yellow**, **teal**, **pink** and **purple**. Purple is you, since your own commander can damage you too. Commander damage also takes the same life off you.
-- A green **poison** tile.
-
-You're out at **0 life**, **10 poison** or **21 commander damage** from one commander: your number and edge turn dark grey.
-
-Menu: **Mana**, **Tokens**, **Scute**, **History** (your life changes, newest first), **New game**, **Home**.
-
-### Magic counters
-
-Opened from a Magic game's menu. **Reset** sets that counter back to 0. The counters keep their values while you're away, and **New game** in any Magic game resets them.
-
-- **Mana:** a tile each for white, blue, black, red, green and colourless mana.
-- **Tokens:** a tile each for **tapped**, **summoning sick** and **untapped** tokens. At the start of your turn, tap **New turn** to move every tapped and summoning-sick token to untapped.
-- **Scute Swarm:** one count, with **−**, **+** and **Double** (up to 999,999).
+Menu: **Poison**, **History**, **New game**, **Home**.
 
 ### Yu-Gi-Oh!
 
@@ -147,7 +126,7 @@ To see log messages from the board, open the serial monitor at 921600 baud (the 
 `tools/devctl.py` taps the screen and takes screenshots over the UART port, so you can check a change without touching the board:
 
 ```sh
-python tools/devctl.py COM6 reset tap 205 200 tap 400 230 shot two-players.png
+python tools/devctl.py COM6 reset tap 205 200 tap 220 230 shot two-players.png
 ```
 
 Commands run in order: `tap X Y`, `hold X Y MS`, `wait MS`, `shot FILE.png`, `who X Y` (which object a tap there reaches), `perf` (LVGL time per loop), `mem` (free memory) and `reset` (restart the board, back to the home page). It needs `pyserial`, which PlatformIO's Python already has: run it with `~/.platformio/penv/Scripts/python` (Windows) or `~/.platformio/penv/bin/python` (macOS and Linux).
@@ -158,11 +137,9 @@ Commands run in order: `tap X Y`, `hold X Y MS`, `wait MS`, `shot FILE.png`, `wh
 |---|---|
 | Starting life, life limit, lethal commander damage and poison, player colours | `src/mtg.h` |
 | 4-player seats and colours (`SEATS`) | `src/mtg4.cpp` |
-| 1-player commander colours (`COMMANDER_COLORS`) | `src/mtg1.cpp` |
 | Change indicator hide delay (`DELTA_HIDE_MS`) | `src/ui_common.h` |
 | Hold-to-repeat timing | `board_init` in `src/board/board.cpp` |
 | Life history length (`HISTORY_MAX`) | `src/history.h` |
-| Mana and token colours and names (`MANA`, `TOKENS`) | `src/tools_ui.cpp` |
 | Yu-Gi-Oh! starting LP and steps (`YGO_START_LP`, `YGO_SMALL_STEP`, `YGO_BIG_STEP`) | `src/games.h` |
 | Riftbound victory score and point limit (`RIFT_VICTORY`, `RIFT_MAX`) | `src/games.h` |
 | Digimon memory limit (`MEMORY_LIMIT`) | `src/games.h` |
@@ -176,11 +153,9 @@ src/
   app.*             home and Magic pages, game menus, the menu button
   panel.*           a player's area: number, − and + buttons, change indicator, badges
   mtg.h             Magic rules, limits and player colours
-  mtg1.cpp          Magic, 1 player
   mtg2.cpp          Magic, 2 players
   mtg4.cpp          Magic, 4 players
   history.*         life history and its screen
-  tools_ui.*        mana, token and Scute Swarm counters
   games.h           Yu-Gi-Oh!, Riftbound and Digimon settings
   ygo.cpp           Yu-Gi-Oh! Life Points
   riftbound.cpp     Riftbound points

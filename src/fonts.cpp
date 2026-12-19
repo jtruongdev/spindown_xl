@@ -23,7 +23,7 @@ const lv_font_t *font_bold(int px) {
 }
 
 // Sizes of the numbers and − + signs on the game screens.
-static const int WARM_SIZES[] = {190, 170, 160, 150, 140, 120, 104, 100, 96, 72, 64, 60, 52, 40, 36, 34, 30};
+static const int WARM_SIZES[] = {190, 170, 140, 120, 104, 100, 96, 72, 36, 34, 30};
 static const uint32_t WARM_CHARS[] = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', 0x2212};
 static const unsigned N_SIZES = sizeof WARM_SIZES / sizeof WARM_SIZES[0];
 static const unsigned N_CHARS = sizeof WARM_CHARS / sizeof WARM_CHARS[0];
