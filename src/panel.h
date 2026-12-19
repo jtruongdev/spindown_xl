@@ -1,19 +1,21 @@
 #pragma once
 #include <lvgl.h>
 
-// A player's area: a big number with − buttons on the left and + buttons on the right, a
-// change indicator, a caption and a row of badges under the number. Laid out for a player
-// sitting at the panel's bottom edge; turn it with set_flipped for a player across the table.
+// A player's area: a big number with − buttons on the left and + buttons on the right (or, with
+// `below`, in two columns under the number), a change indicator, a caption and a row of badges
+// under the number. Laid out for a player sitting at the panel's bottom edge; turn it with
+// set_flipped for a player across the table.
 
 static const int PANEL_MAX_STEPS = 2;
 
 struct PanelSpec {
     int32_t w, h;
-    int32_t button_w;
+    int32_t button_w;              // button width; with `below`, the height of the button rows
     int index;                     // passed to on_step with step_data(index, amount)
     int steps[PANEL_MAX_STEPS];    // amount per button, top to bottom, e.g. {1} or {1000, 100}
     int nsteps;
     lv_event_cb_t on_step;
+    bool below;                    // buttons under the number instead of beside it
 };
 
 struct Panel {

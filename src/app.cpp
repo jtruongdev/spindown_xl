@@ -5,6 +5,7 @@
 #include "history.h"
 #include "mtg.h"
 #include "ui_common.h"
+#include "board/board.h"
 
 enum Mode { MODE_MTG2, MODE_MTG4, MODE_RIFTBOUND, MODE_DIGIMON, MODE_YGO, MODE_COUNT };
 enum Page { PAGE_HOME, PAGE_MTG, PAGE_GAME };
@@ -29,6 +30,12 @@ static lv_obj_t *center_icon;
 
 static bool is_mtg(Mode m) {
     return m == MODE_MTG2 || m == MODE_MTG4;
+}
+
+// Two-player games run in portrait, a player at each short end. Digimon's gauge runs across
+// the long side, so it stays landscape.
+static bool is_portrait(Mode m) {
+    return m == MODE_MTG2 || m == MODE_YGO || m == MODE_RIFTBOUND;
 }
 
 // ---- What each game does ----
@@ -63,6 +70,8 @@ static bool overlay_open() {
 }
 
 void app_refresh_center() {
+    // Portrait only while a two-player game is in view: the menu and history are landscape pages.
+    board_set_portrait(page == PAGE_GAME && is_portrait(mode) && !overlay_open());
     if (page != PAGE_GAME) {
         lv_obj_add_flag(center, LV_OBJ_FLAG_HIDDEN);
         return;
@@ -188,7 +197,10 @@ void app_init() {
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
     // Game screens, then what opens over them: history, menu.
-    for (int m = 0; m < MODE_COUNT; m++) game_screens[m] = make_screen(scr);
+    for (int m = 0; m < MODE_COUNT; m++) {
+        game_screens[m] = make_screen(scr);
+        if (is_portrait((Mode)m)) lv_obj_set_size(game_screens[m], PORTRAIT_W, PORTRAIT_H);
+    }
     mtg2_build(game_screens[MODE_MTG2]);
     mtg4_build(game_screens[MODE_MTG4]);
     riftbound_build(game_screens[MODE_RIFTBOUND]);

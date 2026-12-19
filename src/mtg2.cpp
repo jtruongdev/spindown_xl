@@ -1,5 +1,5 @@
-// Magic, two players (1v1, 20 life): half the screen each, the top half upside down for the
-// player across the table. Player 1 (purple) has the bottom half, player 2 (yellow) the top.
+// Magic, two players (1v1, 20 life), in portrait: half the screen each, the top half upside
+// down for the player across the table. Player 1 (purple) has the bottom half, player 2 (yellow) the top.
 #include <Arduino.h>
 #include "history.h"
 #include "mtg.h"
@@ -7,7 +7,7 @@
 #include "ui_common.h"
 
 static const int PLAYERS = 2;
-static const int32_t HALF_H = (SCREEN_H - DIVIDER_GAP) / 2;
+static const int32_t HALF_H = (PORTRAIT_H - DIVIDER_GAP) / 2;
 static const lv_color_t COLORS[PLAYERS] = {COLOR_PURPLE, COLOR_YELLOW};
 
 struct Player {
@@ -34,7 +34,7 @@ static void render() {
         set_bg(p.accent, dead ? COLOR_DEAD : COLORS[i]);
         int value = poison_view ? p.poison : p.life;
         lv_color_t color = dead ? COLOR_DEAD : poison_view ? COLOR_POISON : lv_color_white();
-        panel_set_number(p.panel, value, font_bold(value < 100 ? 170 : 140), color);
+        panel_set_number(p.panel, value, font_bold(value < 100 ? 150 : 100), color);
         panel_set_delta(p.panel, deltas.value[i]);
         panel_set_caption(p.panel, poison_view ? "POISON" : nullptr, COLOR_POISON);
         set_poison_badge(p.poison_badge, poison_view ? 0 : p.poison, dead ? COLOR_DEAD : COLOR_POISON);
@@ -72,14 +72,14 @@ void mtg2_build(lv_obj_t *screen) {
     for (int i = 0; i < PLAYERS; i++) {
         Player &p = players[i];
         bool top = i == 1;
-        panel_build(p.panel, screen, {SCREEN_W, HALF_H, 170, i, {1}, 1, on_step});
+        panel_build(p.panel, screen, {PORTRAIT_W, HALF_H, 120, i, {1}, 1, on_step});
         lv_obj_align(p.panel.root, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
         p.poison_badge = make_poison_badge(p.panel.info, 36);
         set_flipped(p.panel.root, top);  // after the badge, so it turns too
-        p.accent = make_rect(screen, SCREEN_W, ACCENT_W, COLORS[i]);
+        p.accent = make_rect(screen, PORTRAIT_W, ACCENT_W, COLORS[i]);
         lv_obj_align(p.accent, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
     }
-    lv_obj_t *divider = make_rect(screen, SCREEN_W, 2, COLOR_DIVIDER);
+    lv_obj_t *divider = make_rect(screen, PORTRAIT_W, 2, COLOR_DIVIDER);
     lv_obj_center(divider);
 
     lv_timer_create(expire, 200, nullptr);

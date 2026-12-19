@@ -17,30 +17,37 @@ void panel_build(Panel &p, lv_obj_t *parent, const PanelSpec &s) {
     lv_obj_set_size(p.root, s.w, s.h);
     lv_obj_add_flag(p.root, LV_OBJ_FLAG_CLICKABLE);
 
-    int32_t bh = (s.h - 2 * MARGIN - (s.nsteps - 1) * BUTTON_GAP) / s.nsteps;
+    // Beside: a column of buttons down each side. Below: rows under the number, − on the left.
+    int32_t area_h = s.below ? s.button_w : s.h - 2 * MARGIN;
+    int32_t bw = s.below ? (s.w - 2 * MARGIN - BUTTON_GAP) / 2 : s.button_w;
+    int32_t bh = (area_h - (s.nsteps - 1) * BUTTON_GAP) / s.nsteps;
+    int32_t top = s.below ? s.h - MARGIN - area_h : MARGIN;
     for (int i = 0; i < s.nsteps; i++) {
-        int32_t y = MARGIN + i * (bh + BUTTON_GAP);
+        int32_t y = top + i * (bh + BUTTON_GAP);
         const lv_font_t *font = s.steps[i] == 1 ? font_bold(96) : font_bold(36);
         char text[16];
         step_label(text, sizeof text, -s.steps[i]);
-        p.minus[i] = make_step_button(p.root, text, s.button_w, bh, s.on_step, step_data(s.index, -s.steps[i]), font);
+        p.minus[i] = make_step_button(p.root, text, bw, bh, s.on_step, step_data(s.index, -s.steps[i]), font);
         lv_obj_align(p.minus[i], LV_ALIGN_TOP_LEFT, MARGIN, y);
         step_label(text, sizeof text, s.steps[i]);
-        p.plus[i] = make_step_button(p.root, text, s.button_w, bh, s.on_step, step_data(s.index, s.steps[i]), font);
+        p.plus[i] = make_step_button(p.root, text, bw, bh, s.on_step, step_data(s.index, s.steps[i]), font);
         lv_obj_align(p.plus[i], LV_ALIGN_TOP_RIGHT, -MARGIN, y);
     }
     for (int i = s.nsteps; i < PANEL_MAX_STEPS; i++) p.minus[i] = p.plus[i] = nullptr;
 
+    // The number sits in the middle of the space the buttons leave.
+    int32_t number_y = s.below ? -(area_h + MARGIN) / 2 : -10;
     p.number = make_label(p.root, font_bold(120), lv_color_white());
-    lv_obj_align(p.number, LV_ALIGN_CENTER, 0, -10);
+    lv_obj_align(p.number, LV_ALIGN_CENTER, 0, number_y);
 
     p.delta = make_label(p.root, font_bold(36), lv_color_white());
-    lv_obj_align(p.delta, LV_ALIGN_TOP_RIGHT, -(s.button_w + 2 * MARGIN), 12);
+    lv_obj_align(p.delta, LV_ALIGN_TOP_RIGHT, s.below ? -MARGIN : -(s.button_w + 2 * MARGIN), 12);
     lv_obj_add_flag(p.delta, LV_OBJ_FLAG_HIDDEN);
 
     // Captions only show in views without badges, so they share the badges' spot.
     p.caption = make_title(p.root, "");
-    lv_obj_align(p.caption, LV_ALIGN_BOTTOM_MID, 0, -(ACCENT_W + 14));
+    int32_t under = s.below ? area_h + MARGIN : 0;  // keep clear of buttons below
+    lv_obj_align(p.caption, LV_ALIGN_BOTTOM_MID, 0, -(under + ACCENT_W + 14));
     lv_obj_add_flag(p.caption, LV_OBJ_FLAG_HIDDEN);
 
     p.info = make_box(p.root);
@@ -48,7 +55,7 @@ void panel_build(Panel &p, lv_obj_t *parent, const PanelSpec &s) {
     lv_obj_set_flex_flow(p.info, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(p.info, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(p.info, 22, 0);
-    lv_obj_align(p.info, LV_ALIGN_BOTTOM_MID, 0, -(ACCENT_W + 8));
+    lv_obj_align(p.info, LV_ALIGN_BOTTOM_MID, 0, -(under + ACCENT_W + 8));
 }
 
 void panel_set_number(Panel &p, int value, const lv_font_t *font, lv_color_t color) {

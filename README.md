@@ -36,6 +36,8 @@ While you tap, a small number by the total shows the change so far, such as **�
 
 Players across the table see their half or quarter of the screen upside down from your side, so it reads correctly for them. Their buttons are turned too: their **−** is still on their left.
 
+The two-player games (2-player Magic, Yu-Gi-Oh! and Riftbound) are in portrait: lay the board with its long side pointing at your opponent, so each of you sits at a short end with half the screen. Their menu and history pages stay landscape.
+
 ### Magic: 4 players
 
 Commander, 40 life each. The screen is split into quarters, one per player: **yellow** (top left), **teal** (top right), **purple** (bottom right) and **pink** (bottom left). The top two quarters are upside down.
@@ -49,7 +51,7 @@ Menu: **Poison**, **New game**, **Home**.
 
 ### Magic: 2 players
 
-A standard 1v1 game, 20 life each, with no commander damage. Player 1 (**purple**) has the bottom half and player 2 (**yellow**) the top half, upside down.
+A standard 1v1 game, 20 life each, with no commander damage. In portrait: player 1 (**purple**) has one half and player 2 (**yellow**) the other, upside down to player 1.
 
 - **Poison:** as in 4 players. A player with poison has a green drop and count under their life.
 - A player is out at **0 life** or **10 poison**.
@@ -59,9 +61,9 @@ Menu: **Poison**, **History**, **New game**, **Home**.
 
 ### Yu-Gi-Oh!
 
-Life Points for a two-player duel, 8000 each. Player 1 (**blue**) has the bottom half and player 2 (**red**) the top half, upside down.
+Life Points for a two-player duel, 8000 each. In portrait: player 1 (**blue**) has one half and player 2 (**red**) the other, upside down to player 1.
 
-- Each side has **−1000** and **−100** on the left and **+1000** and **+100** on the right. For example, 2500 damage is **−1000** twice, then **−100** five times.
+- Under each total are **−1000** and **−100** on the left and **+1000** and **+100** on the right. For example, 2500 damage is **−1000** twice, then **−100** five times.
 - A player on 0 LP has lost: their number and edge turn dark grey.
 - **History:** in the menu, tap **History** to see every LP change in order, newest at the top, as in 2-player Magic.
 
@@ -71,7 +73,7 @@ Menu: **History**, **New game**, **Home**.
 
 A points counter for a 1v1 game of Riftbound.
 
-- The screen is split in two, one half per player. The top half is upside down for the player across the table.
+- In portrait, the screen is split in two, one half per player. The far half is upside down for the player across the table.
 - Each player's points go from 0 to 20.
 - Along each player's edge, a bar of 8 segments, one per point needed to win, fills from that player's left as they score.
 - A player wins at **8 points** if they're ahead of their opponent: their number and bar turn gold. If both players are on 8 or more and tied, neither has won yet.

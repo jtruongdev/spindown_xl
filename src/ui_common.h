@@ -19,6 +19,9 @@ static const lv_color_t COLOR_POISON = lv_color_hex(0x8BE04E);
 
 static const int32_t SCREEN_W = 800;
 static const int32_t SCREEN_H = 480;
+// The two-player games turn the screen a quarter turn (board_set_portrait): 480 wide, 800 tall.
+static const int32_t PORTRAIT_W = 480;
+static const int32_t PORTRAIT_H = 800;
 static const int32_t ACCENT_W = 8;        // coloured bar along a player's edge of the screen
 static const int32_t DIVIDER_GAP = 4;     // between the players' areas
 static const int32_t CENTER_BUTTON = 64;  // the menu button in the middle of the screen

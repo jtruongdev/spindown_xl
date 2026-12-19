@@ -44,16 +44,40 @@ static int16_t fake_x, fake_y;
 
 static uint32_t flush_us = 0;
 
+static uint16_t *rotate_buf;  // a turned copy of one LVGL buffer, for portrait
+
 // The panel's framebuffer holds RGB565 with its bytes swapped. Swapping LVGL's buffer first
 // (in internal RAM) lets LovyanGFX copy rows straight in with memcpy instead of converting
-// pixel by pixel; it then writes them back from the CPU cache for the LCD's DMA.
+// pixel by pixel.
+//
+// In portrait (LV_DISPLAY_ROTATION_90) LVGL draws 480x800 and leaves the turning to us: logical
+// (x, y) goes to panel (y, 479 - x), the same mapping LVGL applies to touch points.
 static void flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px) {
     uint32_t t0 = micros();
     int32_t w = lv_area_get_width(area), h = lv_area_get_height(area);
     lv_draw_sw_rgb565_swap(px, w * h);
-    lcd.pushImage(area->x1, area->y1, w, h, (lgfx::swap565_t *)px);
+    if (lv_display_get_rotation(disp) == LV_DISPLAY_ROTATION_90) {
+        // Logical column x becomes panel row (479 - x); its pixels keep their order.
+        const uint16_t *src = (const uint16_t *)px;
+        uint16_t *dst = rotate_buf;
+        for (int32_t x = w - 1; x >= 0; x--) {
+            const uint16_t *col = src + x;
+            for (int32_t y = 0; y < h; y++, col += w) *dst++ = *col;
+        }
+        lcd.pushImage(area->y1, LCD_HEIGHT - 1 - area->x2, h, w, (lgfx::swap565_t *)rotate_buf);
+    } else {
+        lcd.pushImage(area->x1, area->y1, w, h, (lgfx::swap565_t *)px);
+    }
     flush_us += micros() - t0;
     lv_display_flush_ready(disp);
+}
+
+void board_set_portrait(bool portrait) {
+    lv_display_t *disp = lv_display_get_default();
+    lv_display_rotation_t r = portrait ? LV_DISPLAY_ROTATION_90 : LV_DISPLAY_ROTATION_0;
+    if (lv_display_get_rotation(disp) == r) return;
+    lv_display_set_rotation(disp, r);
+    lv_obj_invalidate(lv_screen_active());
 }
 
 static void touch_cb(lv_indev_t *, lv_indev_data_t *data) {
@@ -92,6 +116,9 @@ void board_init() {
         buf1 = heap_caps_malloc(buf_bytes, MALLOC_CAP_SPIRAM);
         buf2 = heap_caps_malloc(buf_bytes, MALLOC_CAP_SPIRAM);
     }
+
+    rotate_buf = (uint16_t *)heap_caps_malloc(buf_bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (!rotate_buf) rotate_buf = (uint16_t *)heap_caps_malloc(buf_bytes, MALLOC_CAP_SPIRAM);
 
     lv_display_t *disp = lv_display_create(LCD_WIDTH, LCD_HEIGHT);
     lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);

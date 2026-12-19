@@ -1,6 +1,6 @@
-// Yu-Gi-Oh!, two players: Life Points, half the screen each, the top half upside down.
-// Player 1 (blue) has the bottom half and player 2 (red) the top. Each side has buttons for
-// 1000 and 100 LP.
+// Yu-Gi-Oh!, two players, in portrait: Life Points, half the screen each, the top half upside
+// down. Player 1 (blue) has the bottom half and player 2 (red) the top. Under each total,
+// buttons for 1000 and 100 LP: take away on the left, add on the right.
 #include <Arduino.h>
 #include "games.h"
 #include "history.h"
@@ -8,7 +8,7 @@
 #include "ui_common.h"
 
 static const int PLAYERS = 2;
-static const int32_t HALF_H = (SCREEN_H - DIVIDER_GAP) / 2;
+static const int32_t HALF_H = (PORTRAIT_H - DIVIDER_GAP) / 2;
 static const lv_color_t COLORS[PLAYERS] = {lv_color_hex(0x4C8DF6), lv_color_hex(0xE5483A)};
 
 struct Player {
@@ -55,13 +55,13 @@ void ygo_build(lv_obj_t *screen) {
     for (int i = 0; i < PLAYERS; i++) {
         Player &p = players[i];
         bool top = i == 1;
-        panel_build(p.panel, screen, {SCREEN_W, HALF_H, 150, i, {YGO_BIG_STEP, YGO_SMALL_STEP}, 2, on_step});
+        panel_build(p.panel, screen, {PORTRAIT_W, HALF_H, 190, i, {YGO_BIG_STEP, YGO_SMALL_STEP}, 2, on_step, true});
         lv_obj_align(p.panel.root, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
         set_flipped(p.panel.root, top);
-        p.accent = make_rect(screen, SCREEN_W, ACCENT_W, COLORS[i]);
+        p.accent = make_rect(screen, PORTRAIT_W, ACCENT_W, COLORS[i]);
         lv_obj_align(p.accent, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
     }
-    lv_obj_t *divider = make_rect(screen, SCREEN_W, 2, COLOR_DIVIDER);
+    lv_obj_t *divider = make_rect(screen, PORTRAIT_W, 2, COLOR_DIVIDER);
     lv_obj_center(divider);
 
     lv_timer_create(expire, 200, nullptr);

@@ -4,6 +4,10 @@
 // Board bring-up (IO expander, display, touch) and the LVGL display and input driver.
 void board_init();
 
+// Portrait: LVGL lays out a 480x800 screen, shown turned a quarter turn on the panel. Touch
+// follows. Landscape (800x480) otherwise.
+void board_set_portrait(bool portrait);
+
 // Runs LVGL and the serial commands below; call from loop().
 void board_loop();
 
