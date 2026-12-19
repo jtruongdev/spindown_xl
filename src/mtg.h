@@ -10,12 +10,6 @@ static const int COMMANDER_MAX = 99;
 static const int POISON_LETHAL = 10;
 static const int POISON_MAX = 99;
 
-// Player colours, shared so a player keeps theirs between modes.
-static const lv_color_t COLOR_YELLOW = lv_color_hex(0xFFD23F);
-static const lv_color_t COLOR_TEAL = lv_color_hex(0x2EC4B6);
-static const lv_color_t COLOR_PURPLE = lv_color_hex(0x9B5DE5);
-static const lv_color_t COLOR_PINK = lv_color_hex(0xFF6FB5);
-
 // Each game mode's screen is built once on a full-screen object and keeps its state while
 // you're away from it.
 void mtg2_build(lv_obj_t *screen);

@@ -1,7 +1,7 @@
 #pragma once
 #include <lvgl.h>
 
-// A player's area: a big number with − buttons on the left and + buttons on the right (or, with
+// A player's area, drawn as a rounded card in their colour: a big number with − buttons on the left and + buttons on the right (or, with
 // `below`, in two columns under the number), a change indicator, a caption and a row of badges
 // under the number. Laid out for a player sitting at the panel's bottom edge; turn it with
 // set_flipped for a player across the table.
@@ -25,9 +25,12 @@ struct Panel {
     lv_obj_t *caption;
     lv_obj_t *info;  // badges row, empty until the game adds to it
     lv_obj_t *minus[PANEL_MAX_STEPS], *plus[PANEL_MAX_STEPS];
+    lv_color_t color;  // as last set by panel_set_color
 };
 
 void panel_build(Panel &p, lv_obj_t *parent, const PanelSpec &spec);
+// The card and its buttons in this colour, darkened (see tint in ui_common.h).
+void panel_set_color(Panel &p, lv_color_t color);
 void panel_set_number(Panel &p, int value, const lv_font_t *font, lv_color_t color);
 void panel_set_delta(Panel &p, int delta);                          // 0 hides it
 void panel_set_caption(Panel &p, const char *text, lv_color_t color);  // nullptr hides it

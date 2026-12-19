@@ -7,20 +7,22 @@
 #include "ui_common.h"
 
 static const int PLAYERS = 4;
-static const int32_t QUARTER_W = (SCREEN_W - DIVIDER_GAP) / 2;
-static const int32_t QUARTER_H = (SCREEN_H - DIVIDER_GAP) / 2;
+static const int32_t QUARTER_W = (SCREEN_W - 3 * CARD_GAP) / 2;
+static const int32_t QUARTER_H = (SCREEN_H - 3 * CARD_GAP) / 2;
 
 struct Seat {
     lv_color_t accent;
     lv_align_t corner;
+    int32_t x, y;  // in from the corner
     bool flipped;  // top seats face the other way across the table
 };
 
+// Clockwise round the table from player 1, bottom left.
 static const Seat SEATS[PLAYERS] = {
-    {COLOR_YELLOW, LV_ALIGN_TOP_LEFT, true},
-    {COLOR_TEAL, LV_ALIGN_TOP_RIGHT, true},
-    {COLOR_PURPLE, LV_ALIGN_BOTTOM_RIGHT, false},
-    {COLOR_PINK, LV_ALIGN_BOTTOM_LEFT, false},
+    {PLAYER_COLORS[0], LV_ALIGN_BOTTOM_LEFT, CARD_GAP, -CARD_GAP, false},
+    {PLAYER_COLORS[1], LV_ALIGN_TOP_LEFT, CARD_GAP, CARD_GAP, true},
+    {PLAYER_COLORS[2], LV_ALIGN_TOP_RIGHT, -CARD_GAP, CARD_GAP, true},
+    {PLAYER_COLORS[3], LV_ALIGN_BOTTOM_RIGHT, -CARD_GAP, -CARD_GAP, false},
 };
 
 struct Player {
@@ -28,7 +30,6 @@ struct Player {
     int commander[PLAYERS];  // commander damage taken from each player
     int poison;
     Panel panel;
-    lv_obj_t *accent;
     lv_obj_t *damage[PLAYERS];  // badges: commander damage taken from each other player
     lv_obj_t *poison_badge;
 };
@@ -79,8 +80,8 @@ static void render_player(int i) {
     }
 
     set_flipped(p.panel.root, flipped);
-    set_bg(p.accent, dead ? COLOR_DEAD : s.accent);
-    panel_set_number(p.panel, value, font_bold(value < 100 ? 104 : 72), dead ? COLOR_DEAD : color);
+    panel_set_color(p.panel, dead ? COLOR_DEAD : s.accent);
+    panel_set_number(p.panel, value, font_bold(value < 100 ? 104 : 72), dead ? COLOR_DIM : color);
     panel_set_delta(p.panel, deltas.value[i]);
     panel_set_caption(p.panel, caption, caption_color);
 
@@ -144,7 +145,7 @@ void mtg4_build(lv_obj_t *screen) {
         const Seat &s = SEATS[i];
         Player &p = players[i];
         panel_build(p.panel, screen, {QUARTER_W, QUARTER_H, 80, i, {1}, 1, on_step});
-        lv_obj_align(p.panel.root, s.corner, 0, 0);
+        lv_obj_align(p.panel.root, s.corner, s.x, s.y);
         lv_obj_add_event_cb(p.panel.root, on_long_pressed, LV_EVENT_LONG_PRESSED, (void *)(intptr_t)i);
 
         for (int from = 0; from < PLAYERS; from++) {
@@ -153,15 +154,7 @@ void mtg4_build(lv_obj_t *screen) {
             p.damage[from] = make_label(p.panel.info, font_bold(30), SEATS[from].accent);
         }
         p.poison_badge = make_poison_badge(p.panel.info, 30);
-
-        // Accent along the quarter's outer edge.
-        p.accent = make_rect(screen, QUARTER_W, ACCENT_W, s.accent);
-        lv_obj_align(p.accent, s.corner, 0, 0);
     }
-    lv_obj_t *h = make_rect(screen, SCREEN_W, 2, COLOR_DIVIDER);
-    lv_obj_center(h);
-    lv_obj_t *v = make_rect(screen, 2, SCREEN_H, COLOR_DIVIDER);
-    lv_obj_center(v);
 
     lv_timer_create(expire, 200, nullptr);
     mtg4_new_game();

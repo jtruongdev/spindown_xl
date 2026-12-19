@@ -178,6 +178,26 @@ static lv_obj_t *make_page(lv_obj_t *scr, const char *title) {
     return p;
 }
 
+// A game tile: its name, a line under it, and optionally a dot per player in their colours.
+static lv_obj_t *make_tile(lv_obj_t *parent, const char *name, const char *detail, int32_t w, int32_t h,
+                           lv_event_cb_t cb, void *data, int dots = 0) {
+    lv_obj_t *t = make_button(parent, name, w, h, cb, data, font_bold(40));
+    lv_obj_align(button_label(t), LV_ALIGN_CENTER, 0, dots ? -24 : -14);
+    lv_obj_t *d = make_label(t, &lv_font_montserrat_20, COLOR_DIM);
+    lv_label_set_text(d, detail);
+    lv_obj_align(d, LV_ALIGN_CENTER, 0, dots ? 18 : 30);
+    if (dots) {
+        const int32_t size = 14, gap = 10;
+        int32_t x0 = -(dots * size + (dots - 1) * gap) / 2 + size / 2;
+        for (int i = 0; i < dots; i++) {
+            lv_obj_t *dot = make_rect(t, size, size, PLAYER_COLORS[i]);
+            lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+            lv_obj_align(dot, LV_ALIGN_CENTER, x0 + i * (size + gap), 58);
+        }
+    }
+    return t;
+}
+
 static lv_obj_t *make_grid(lv_obj_t *parent, int32_t top, int32_t gap, bool centred = true) {
     lv_obj_t *g = make_box(parent);
     lv_obj_set_size(g, SCREEN_W - 40, SCREEN_H - top - 20);
@@ -217,26 +237,26 @@ void app_init() {
     // Home: choose a game. Magic: choose how many players.
     home_page = make_page(scr, "SPINDOWN");
     lv_obj_t *games = make_grid(home_page, 110, 24);
-    const lv_font_t *big = font_bold(44);
-    make_button(games, "Magic", 360, 150, on_magic, nullptr, big);
-    make_button(games, "Yu-Gi-Oh!", 360, 150, on_mode_button, (void *)(intptr_t)MODE_YGO, big);
-    make_button(games, "Riftbound", 360, 150, on_mode_button, (void *)(intptr_t)MODE_RIFTBOUND, big);
-    make_button(games, "Digimon", 360, 150, on_mode_button, (void *)(intptr_t)MODE_DIGIMON, big);
+    make_tile(games, "Magic", "Life, poison, commander", 360, 150, on_magic, nullptr);
+    make_tile(games, "Yu-Gi-Oh!", "Life Points", 360, 150, on_mode_button, (void *)(intptr_t)MODE_YGO);
+    make_tile(games, "Riftbound", "Points to 8", 360, 150, on_mode_button, (void *)(intptr_t)MODE_RIFTBOUND);
+    make_tile(games, "Digimon", "Memory gauge", 360, 150, on_mode_button, (void *)(intptr_t)MODE_DIGIMON);
 
     mtg_page = make_page(scr, "MAGIC");
     lv_obj_t *counts = make_grid(mtg_page, 120, 24);
     lv_obj_set_height(counts, 210);
-    make_button(counts, "2 players", 340, 190, on_mode_button, (void *)(intptr_t)MODE_MTG2, font_bold(40));
-    make_button(counts, "4 players", 340, 190, on_mode_button, (void *)(intptr_t)MODE_MTG4, font_bold(40));
+    make_tile(counts, "2 players", "20 life", 340, 190, on_mode_button, (void *)(intptr_t)MODE_MTG2, 2);
+    make_tile(counts, "4 players", "Commander, 40 life", 340, 190, on_mode_button, (void *)(intptr_t)MODE_MTG4, 4);
     lv_obj_t *back = make_button(mtg_page, LV_SYMBOL_LEFT "  Back", 220, 80, on_back_home);
     lv_obj_align(back, LV_ALIGN_BOTTOM_MID, 0, -30);
 
     // Menu button, on top of everything so it can close what is open.
-    center = make_rect(scr, CENTER_BUTTON, CENTER_BUTTON, lv_color_hex(0x1E1E1E));
+    // A black ring cuts it out of the cards it sits on.
+    center = make_rect(scr, CENTER_BUTTON, CENTER_BUTTON, COLOR_SURFACE);
     lv_obj_set_style_radius(center, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(center, COLOR_SELECTED, LV_STATE_PRESSED);
-    lv_obj_set_style_border_color(center, lv_color_hex(0x6A6A6A), 0);
-    lv_obj_set_style_border_width(center, 2, 0);
+    lv_obj_set_style_bg_color(center, COLOR_SURFACE_PRESSED, LV_STATE_PRESSED);
+    lv_obj_set_style_border_color(center, COLOR_BG, 0);
+    lv_obj_set_style_border_width(center, 5, 0);
     lv_obj_add_flag(center, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_ext_click_area(center, 8);
     lv_obj_add_event_cb(center, on_center_clicked, LV_EVENT_CLICKED, nullptr);

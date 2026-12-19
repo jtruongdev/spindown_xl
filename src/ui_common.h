@@ -9,22 +9,40 @@
 // Shared look and helpers for the screens.
 
 static const lv_color_t COLOR_BG = lv_color_hex(0x000000);
-static const lv_color_t COLOR_SELECTED = lv_color_hex(0x3A3A3A);
-static const lv_color_t COLOR_DIVIDER = lv_color_hex(0x2A2A2A);
-static const lv_color_t COLOR_BUTTON = lv_color_hex(0x1C1C1C);
-static const lv_color_t COLOR_BUTTON_PRESSED = lv_color_hex(0x444444);
+static const lv_color_t COLOR_SURFACE = lv_color_hex(0x16181B);   // buttons and cards on black
+static const lv_color_t COLOR_SURFACE_PRESSED = lv_color_hex(0x2A2E33);
+static const lv_color_t COLOR_TRACK = lv_color_hex(0x2A2E33);     // empty segments and similar
 static const lv_color_t COLOR_DIM = lv_color_hex(0x8A9199);
-static const lv_color_t COLOR_DEAD = lv_color_hex(0x555555);  // number and accent of a player who is out
+static const lv_color_t COLOR_DEAD = lv_color_hex(0x5A5F66);  // a player who is out
 static const lv_color_t COLOR_POISON = lv_color_hex(0x8BE04E);
+
+// Player colours, the same in every game: player 1 is always blue, player 2 red, and in
+// four-player Magic player 3 teal and player 4 amber.
+static const int MAX_PLAYERS = 4;
+static const lv_color_t PLAYER_COLORS[MAX_PLAYERS] = {
+    lv_color_hex(0x4D8BFF),  // blue
+    lv_color_hex(0xFF5A64),  // red
+    lv_color_hex(0x2FCDB0),  // teal
+    lv_color_hex(0xFFB340),  // amber
+};
+
+// A player's colour darkened toward black, for the card behind their area (light) and its
+// buttons (stronger).
+static inline lv_color_t tint(lv_color_t c, uint8_t amount) {
+    return lv_color_mix(c, COLOR_BG, amount);
+}
+static const uint8_t TINT_CARD = 38;
+static const uint8_t TINT_BUTTON = 72;
+static const uint8_t TINT_PRESSED = 130;
 
 static const int32_t SCREEN_W = 800;
 static const int32_t SCREEN_H = 480;
 // The two-player games turn the screen a quarter turn (board_set_portrait): 480 wide, 800 tall.
 static const int32_t PORTRAIT_W = 480;
 static const int32_t PORTRAIT_H = 800;
-static const int32_t ACCENT_W = 8;        // coloured bar along a player's edge of the screen
-static const int32_t DIVIDER_GAP = 4;     // between the players' areas
-static const int32_t CENTER_BUTTON = 64;  // the menu button in the middle of the screen
+static const int32_t CARD_GAP = 8;        // around and between the players' cards
+static const int32_t CARD_RADIUS = 28;
+static const int32_t CENTER_BUTTON = 68;  // the menu button in the middle of the screen
 
 // How long the change indicator stays up after the last tap on a player's buttons. Taps on
 // one player within this time are one change in the life history.
@@ -70,15 +88,13 @@ static inline lv_obj_t *make_title(lv_obj_t *parent, const char *text) {
     return t;
 }
 
-// A rounded button with a text label (the button's first child).
+// A flat, rounded button with a text label (the button's first child).
 static inline lv_obj_t *make_button(lv_obj_t *parent, const char *text, int32_t w, int32_t h,
                                     lv_event_cb_t cb, void *user_data = nullptr,
                                     const lv_font_t *font = &lv_font_montserrat_28) {
-    lv_obj_t *btn = make_rect(parent, w, h, COLOR_BUTTON);
-    lv_obj_set_style_radius(btn, h < 80 ? h / 2 : 24, 0);
-    lv_obj_set_style_bg_color(btn, COLOR_BUTTON_PRESSED, LV_STATE_PRESSED);
-    lv_obj_set_style_border_color(btn, COLOR_DIVIDER, 0);
-    lv_obj_set_style_border_width(btn, 2, 0);
+    lv_obj_t *btn = make_rect(parent, w, h, COLOR_SURFACE);
+    lv_obj_set_style_radius(btn, h < 80 ? h / 2 : 22, 0);
+    lv_obj_set_style_bg_color(btn, COLOR_SURFACE_PRESSED, LV_STATE_PRESSED);
     lv_obj_add_flag(btn, LV_OBJ_FLAG_CLICKABLE);
     if (cb) lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, user_data);
 

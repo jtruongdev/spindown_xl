@@ -36,22 +36,24 @@ While you tap, a small number by the total shows the change so far, such as **�
 
 Players across the table see their half or quarter of the screen upside down from your side, so it reads correctly for them. Their buttons are turned too: their **−** is still on their left.
 
+Each player has a card in their colour, the same in every game: player 1 is **blue**, player 2 **red**, and in 4-player Magic player 3 **teal** and player 4 **amber**. Player 1 always sits nearest the bottom edge, or the bottom left in 4-player Magic.
+
 The two-player games (2-player Magic, Yu-Gi-Oh! and Riftbound) are in portrait: lay the board with its long side pointing at your opponent, so each of you sits at a short end with half the screen. Their menu and history pages stay landscape.
 
 ### Magic: 4 players
 
-Commander, 40 life each. The screen is split into quarters, one per player: **yellow** (top left), **teal** (top right), **purple** (bottom right) and **pink** (bottom left). The top two quarters are upside down.
+Commander, 40 life each. The screen is split into quarters, one per player, clockwise round the table: player 1 **blue** (bottom left), player 2 **red** (top left), player 3 **teal** (top right) and player 4 **amber** (bottom right). The top two quarters are upside down.
 
 - **Commander damage:** hold a quarter (anywhere but its buttons) for about half a second to see that player's commander damage. Every quarter turns to face that player. Their own quarter shows their **LIFE**. Each other quarter shows **CMDR DMG**: the damage they've taken from that quarter's player, in that player's colour. Change it with that quarter's buttons. Commander damage is also life loss, so their life changes by the same amount. Tap **×** in the middle to go back.
 - Back on the life totals, each player's quarter shows the commander damage they've taken under their life, in each attacker's colour.
 - **Poison:** in the menu, tap **Poison**. Each quarter shows its poison count in green, and its buttons change it. Tap **×** in the middle to go back. On the life totals, a player with poison has a green drop and count under their life.
-- A player is out at **0 life**, **10 poison**, or **21 commander damage** from any one player: their number and edge turn dark grey. If the count comes back (for example, you undo a mistake), they return to normal.
+- A player is out at **0 life**, **10 poison**, or **21 commander damage** from any one player: their card turns grey. If the count comes back (for example, you undo a mistake), they return to normal.
 
 Menu: **Poison**, **New game**, **Home**.
 
 ### Magic: 2 players
 
-A standard 1v1 game, 20 life each, with no commander damage. In portrait: player 1 (**purple**) has one half and player 2 (**yellow**) the other, upside down to player 1.
+A standard 1v1 game, 20 life each, with no commander damage. In portrait: player 1 (**blue**) has one half and player 2 (**red**) the other, upside down to player 1.
 
 - **Poison:** as in 4 players. A player with poison has a green drop and count under their life.
 - A player is out at **0 life** or **10 poison**.
@@ -64,7 +66,7 @@ Menu: **Poison**, **History**, **New game**, **Home**.
 Life Points for a two-player duel, 8000 each. In portrait: player 1 (**blue**) has one half and player 2 (**red**) the other, upside down to player 1.
 
 - Under each total are **−1000** and **−100** on the left and **+1000** and **+100** on the right. For example, 2500 damage is **−1000** twice, then **−100** five times.
-- A player on 0 LP has lost: their number and edge turn dark grey.
+- A player on 0 LP has lost: their card turns grey.
 - **History:** in the menu, tap **History** to see every LP change in order, newest at the top, as in 2-player Magic.
 
 Menu: **History**, **New game**, **Home**.
@@ -75,7 +77,7 @@ A points counter for a 1v1 game of Riftbound.
 
 - In portrait, the screen is split in two, one half per player. The far half is upside down for the player across the table.
 - Each player's points go from 0 to 20.
-- Along each player's edge, a bar of 8 segments, one per point needed to win, fills from that player's left as they score.
+- Along each player's outer edge, a bar of 8 segments, one per point needed to win, fills from that player's left as they score.
 - A player wins at **8 points** if they're ahead of their opponent: their number and bar turn gold. If both players are on 8 or more and tied, neither has won yet.
 
 Menu: **New game**, **Home**.
@@ -145,8 +147,9 @@ Commands run in order: `tap X Y`, `hold X Y MS`, `wait MS`, `shot FILE.png`, `wh
 
 | Setting | Location |
 |---|---|
-| Starting life, life limit, lethal commander damage and poison, player colours | `src/mtg.h` |
-| 4-player seats and colours (`SEATS`) | `src/mtg4.cpp` |
+| Starting life, life limit, lethal commander damage and poison | `src/mtg.h` |
+| Player colours (`PLAYER_COLORS`) and how strongly cards are tinted (`TINT_CARD`, `TINT_BUTTON`) | `src/ui_common.h` |
+| 4-player seats (`SEATS`) | `src/mtg4.cpp` |
 | Change indicator hide delay (`DELTA_HIDE_MS`) | `src/ui_common.h` |
 | Hold-to-repeat timing | `board_init` in `src/board/board.cpp` |
 | Life history length (`HISTORY_MAX`) | `src/history.h` |
@@ -162,7 +165,7 @@ src/
   main.cpp          setup and main loop
   app.*             home and Magic pages, game menus, the menu button
   panel.*           a player's area: number, − and + buttons, change indicator, badges
-  mtg.h             Magic rules, limits and player colours
+  mtg.h             Magic rules and limits
   mtg2.cpp          Magic, 2 players
   mtg4.cpp          Magic, 4 players
   history.*         life history and its screen
@@ -170,7 +173,7 @@ src/
   ygo.cpp           Yu-Gi-Oh! Life Points
   riftbound.cpp     Riftbound points
   memory_gauge.cpp  Digimon memory gauge
-  ui_common.h       shared colours, sizes and widget helpers
+  ui_common.h       player colours, shared look, sizes and widget helpers
   fonts.*           Montserrat Bold at any size
   assets/           the embedded font and the poison drop image
   board/            display, touch, IO expander, LVGL setup, BOOT button, serial test commands

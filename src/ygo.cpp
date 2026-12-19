@@ -8,13 +8,13 @@
 #include "ui_common.h"
 
 static const int PLAYERS = 2;
-static const int32_t HALF_H = (PORTRAIT_H - DIVIDER_GAP) / 2;
-static const lv_color_t COLORS[PLAYERS] = {lv_color_hex(0x4C8DF6), lv_color_hex(0xE5483A)};
+static const int32_t CARD_W = PORTRAIT_W - 2 * CARD_GAP;
+static const int32_t HALF_H = (PORTRAIT_H - 3 * CARD_GAP) / 2;
+static const lv_color_t COLORS[PLAYERS] = {PLAYER_COLORS[0], PLAYER_COLORS[1]};
 
 struct Player {
     int lp;
     Panel panel;
-    lv_obj_t *accent;
 };
 
 static Player players[PLAYERS];
@@ -25,8 +25,8 @@ static void render() {
     for (int i = 0; i < PLAYERS; i++) {
         Player &p = players[i];
         bool out = p.lp <= 0;
-        set_bg(p.accent, out ? COLOR_DEAD : COLORS[i]);
-        panel_set_number(p.panel, p.lp, font_bold(p.lp < 10000 ? 120 : 100), out ? COLOR_DEAD : lv_color_white());
+        panel_set_color(p.panel, out ? COLOR_DEAD : COLORS[i]);
+        panel_set_number(p.panel, p.lp, font_bold(p.lp < 10000 ? 120 : 100), out ? COLOR_DIM : lv_color_white());
         panel_set_delta(p.panel, deltas.value[i]);
     }
 }
@@ -55,14 +55,10 @@ void ygo_build(lv_obj_t *screen) {
     for (int i = 0; i < PLAYERS; i++) {
         Player &p = players[i];
         bool top = i == 1;
-        panel_build(p.panel, screen, {PORTRAIT_W, HALF_H, 190, i, {YGO_BIG_STEP, YGO_SMALL_STEP}, 2, on_step, true});
-        lv_obj_align(p.panel.root, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
+        panel_build(p.panel, screen, {CARD_W, HALF_H, 190, i, {YGO_BIG_STEP, YGO_SMALL_STEP}, 2, on_step, true});
+        lv_obj_align(p.panel.root, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, top ? CARD_GAP : -CARD_GAP);
         set_flipped(p.panel.root, top);
-        p.accent = make_rect(screen, PORTRAIT_W, ACCENT_W, COLORS[i]);
-        lv_obj_align(p.accent, top ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
     }
-    lv_obj_t *divider = make_rect(screen, PORTRAIT_W, 2, COLOR_DIVIDER);
-    lv_obj_center(divider);
 
     lv_timer_create(expire, 200, nullptr);
     ygo_new_game();

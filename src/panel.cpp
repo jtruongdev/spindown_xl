@@ -13,9 +13,10 @@ static void step_label(char *buf, size_t n, int amount) {
 }
 
 void panel_build(Panel &p, lv_obj_t *parent, const PanelSpec &s) {
-    p.root = make_box(parent);
-    lv_obj_set_size(p.root, s.w, s.h);
+    p.root = make_rect(parent, s.w, s.h, COLOR_SURFACE);
+    lv_obj_set_style_radius(p.root, CARD_RADIUS, 0);
     lv_obj_add_flag(p.root, LV_OBJ_FLAG_CLICKABLE);
+    p.color = lv_color_black();
 
     // Beside: a column of buttons down each side. Below: rows under the number, − on the left.
     int32_t area_h = s.below ? s.button_w : s.h - 2 * MARGIN;
@@ -47,7 +48,7 @@ void panel_build(Panel &p, lv_obj_t *parent, const PanelSpec &s) {
     // Captions only show in views without badges, so they share the badges' spot.
     p.caption = make_title(p.root, "");
     int32_t under = s.below ? area_h + MARGIN : 0;  // keep clear of buttons below
-    lv_obj_align(p.caption, LV_ALIGN_BOTTOM_MID, 0, -(under + ACCENT_W + 14));
+    lv_obj_align(p.caption, LV_ALIGN_BOTTOM_MID, 0, -(under + 18));
     lv_obj_add_flag(p.caption, LV_OBJ_FLAG_HIDDEN);
 
     p.info = make_box(p.root);
@@ -55,7 +56,20 @@ void panel_build(Panel &p, lv_obj_t *parent, const PanelSpec &s) {
     lv_obj_set_flex_flow(p.info, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(p.info, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(p.info, 22, 0);
-    lv_obj_align(p.info, LV_ALIGN_BOTTOM_MID, 0, -(under + ACCENT_W + 8));
+    lv_obj_align(p.info, LV_ALIGN_BOTTOM_MID, 0, -(under + 12));
+}
+
+void panel_set_color(Panel &p, lv_color_t color) {
+    if (lv_color_eq(p.color, color)) return;
+    p.color = color;
+    lv_obj_set_style_bg_color(p.root, tint(color, TINT_CARD), 0);
+    for (int i = 0; i < PANEL_MAX_STEPS; i++) {
+        for (lv_obj_t *b : {p.minus[i], p.plus[i]}) {
+            if (!b) continue;
+            lv_obj_set_style_bg_color(b, tint(color, TINT_BUTTON), 0);
+            lv_obj_set_style_bg_color(b, tint(color, TINT_PRESSED), LV_STATE_PRESSED);
+        }
+    }
 }
 
 void panel_set_number(Panel &p, int value, const lv_font_t *font, lv_color_t color) {

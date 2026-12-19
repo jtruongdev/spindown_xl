@@ -6,15 +6,16 @@
 #include "games.h"
 #include "ui_common.h"
 
-static const lv_color_t COLOR_P1 = lv_color_hex(0x1E6BFF);
-static const lv_color_t COLOR_P2 = lv_color_hex(0xFF2D2D);
+static const lv_color_t COLOR_P1 = PLAYER_COLORS[0];
+static const lv_color_t COLOR_P2 = PLAYER_COLORS[1];
 
 static const int CELLS = 2 * MEMORY_LIMIT + 1;
 static const int32_t CELL_W = 36;
 static const int32_t CELL_H = 84;
 static const int32_t CELL_GAP = 0;
 static const int32_t TRACK_Y = 286;
-static const int32_t NUMBER_Y = 100;  // centre of the big number, above the menu button
+static const int32_t NUMBER_Y = 100;
+static const int32_t ACCENT_H = 8;     // bar along the bottom edge in the active side's colour  // centre of the big number, above the menu button
 
 static int memory = 0;
 static int pending_delta = 0;  // net change in the current action
@@ -118,12 +119,12 @@ void memory_gauge_build(lv_obj_t *screen) {
     // Arrows: toward Player 1 on the left, toward Player 2 on the right.
     lv_obj_t *left = make_step_button(screen, LV_SYMBOL_LEFT, 180, 180, on_arrow, step_data(0, -1), &lv_font_montserrat_48);
     lv_obj_align(left, LV_ALIGN_TOP_LEFT, 16, 14);
-    lv_obj_set_style_border_color(left, COLOR_P1, 0);
-    lv_obj_set_style_text_color(button_label(left), COLOR_P1, 0);
+    lv_obj_set_style_bg_color(left, tint(COLOR_P1, TINT_BUTTON), 0);
+    lv_obj_set_style_bg_color(left, tint(COLOR_P1, TINT_PRESSED), LV_STATE_PRESSED);
     lv_obj_t *right = make_step_button(screen, LV_SYMBOL_RIGHT, 180, 180, on_arrow, step_data(0, 1), &lv_font_montserrat_48);
     lv_obj_align(right, LV_ALIGN_TOP_RIGHT, -16, 14);
-    lv_obj_set_style_border_color(right, COLOR_P2, 0);
-    lv_obj_set_style_text_color(button_label(right), COLOR_P2, 0);
+    lv_obj_set_style_bg_color(right, tint(COLOR_P2, TINT_BUTTON), 0);
+    lv_obj_set_style_bg_color(right, tint(COLOR_P2, TINT_PRESSED), LV_STATE_PRESSED);
 
     // The track: 10 ... 1 0 1 ... 10.
     int32_t track_w = CELLS * CELL_W + (CELLS - 1) * CELL_GAP;
@@ -151,9 +152,9 @@ void memory_gauge_build(lv_obj_t *screen) {
     lv_obj_set_style_text_letter_space(turn_label, 2, 0);
     lv_obj_align(turn_label, LV_ALIGN_BOTTOM_MID, 0, -28);
 
-    accent_left = make_rect(screen, SCREEN_W / 2, ACCENT_W, COLOR_P1);
+    accent_left = make_rect(screen, SCREEN_W / 2, ACCENT_H, COLOR_P1);
     lv_obj_align(accent_left, LV_ALIGN_BOTTOM_LEFT, 0, 0);
-    accent_right = make_rect(screen, SCREEN_W / 2, ACCENT_W, COLOR_P2);
+    accent_right = make_rect(screen, SCREEN_W / 2, ACCENT_H, COLOR_P2);
     lv_obj_align(accent_right, LV_ALIGN_BOTTOM_RIGHT, 0, 0);
 
     lv_timer_create(expire, 200, nullptr);
